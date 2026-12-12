@@ -4,8 +4,20 @@ on:
   push:
     branches:
       - main
+  pull_request:
+    types:
+      - opened
+      - synchronize
+      - reopened
+concurrency:
+  group: developer-image
+  cancel-in-progress: false
 jobs:
   push:
+    if: >-
+      github.event_name == 'push' ||
+      (github.event.pull_request.head.repo.full_name == github.repository &&
+       contains(fromJSON('["OWNER", "MEMBER"]'), github.event.pull_request.author_association))
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
