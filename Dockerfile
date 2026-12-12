@@ -9,7 +9,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     unzip \
     wget \
     ca-certificates \
-    qemu-user-static \
+    qemu-user \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
