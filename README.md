@@ -27,7 +27,7 @@ A Docker container for running a Hytale dedicated server with automatic download
 | Storage  | 10GB    | 20GB        |
 
 > [!NOTE]
-> - Hytale requires **Java 25** (included in the Docker image)
+> - Java is included in the Docker image. See [Java Versions](#java-versions) to choose between **Java 25** and **Java 27**
 > - Server resource usage depends heavily on player count and view distance
 > - Higher view distances significantly increase RAM usage
 > - Hytale uses **QUIC over UDP** (not TCP) on port **5520**
@@ -95,6 +95,15 @@ docker run -d \
     -it \
     indifferentbroccoli/hytale-server-docker
 ```
+
+## Java Versions
+
+Choose the Java version with the image tag, for example `indifferentbroccoli/hytale-server-docker:java27`.
+
+| Tag                | Java | Hytale versions                                 |
+|--------------------|------|-------------------------------------------------|
+| `latest`, `java25` | 25   | Up to Update 8                                  |
+| `java27`           | 27   | Update 8, and Update 9 (which requires Java 27) |
 
 ## Environment Variables
 

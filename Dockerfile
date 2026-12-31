@@ -1,5 +1,6 @@
 # BUILD THE HYTALE SERVER IMAGE
-FROM eclipse-temurin:25-jdk
+ARG JAVA_VERSION=25
+FROM eclipse-temurin:${JAVA_VERSION}-jdk
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     gettext-base \

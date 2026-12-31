@@ -7,6 +7,16 @@ jobs:
   release:
     name: Release - Docker image
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - java: 25
+            latest: true
+            suffix: ''
+          - java: 27
+            latest: false
+            suffix: '-java27'
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -24,18 +34,21 @@ jobs:
           images: |
             ${{ github.repository }}
           tags: |
-            type=semver,pattern=v{{version}}
-            type=semver,pattern=v{{major}}.{{minor}}
-            type=semver,pattern=v{{major}}
-          flavor: latest=true
+            type=semver,pattern=v{{version}},suffix=${{ matrix.suffix }}
+            type=semver,pattern=v{{major}}.{{minor}},suffix=${{ matrix.suffix }}
+            type=semver,pattern=v{{major}},suffix=${{ matrix.suffix }}
+            type=raw,value=java${{ matrix.java }}
+          flavor: latest=${{ matrix.latest }}
       - name: Docker - Build / Push
         id: docker_build
         uses: docker/build-push-action@v6
         with:
           platforms: 'linux/amd64,linux/arm64'
           push: true
+          build-args: 'JAVA_VERSION=${{ matrix.java }}'
           tags: '${{ steps.meta.outputs.tags }}'
       - name: Docker Hub - Update README
+        if: matrix.latest
         uses: peter-evans/dockerhub-description@v5
         with:
           username: '${{ secrets.DOCKER_USERNAME }}'
