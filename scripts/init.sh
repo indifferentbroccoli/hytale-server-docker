@@ -43,6 +43,7 @@ LogInfo "Machine ID configured for encrypted auth persistence"
 
 if [ "${DOWNLOAD_ON_START:-true}" = "true" ]; then
     download_server
+    keep_login_alive &
 else
     LogWarn "DOWNLOAD_ON_START is set to false, skipping server download"
 fi

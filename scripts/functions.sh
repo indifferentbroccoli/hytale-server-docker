@@ -79,6 +79,7 @@ download_server() {
   
   # Check if credentials exist (needed for version check)
   local CREDENTIALS_FILE="$DOWNLOADER_DIR/.hytale-downloader-credentials.json"
+  local VERSION_ERROR_FILE="/tmp/hytale-version-error"
   local latest_version=""
   local current_version=""
   local PATCHLINE="${PATCHLINE:-release}"
@@ -86,7 +87,7 @@ download_server() {
   DOWNLOADER_BASENAME="$(basename "$DOWNLOADER_EXEC")"
   
   # Determine how to run the downloader
-  local DOWNLOADER_CMD="./$DOWNLOADER_BASENAME"
+  DOWNLOADER_CMD="./$DOWNLOADER_BASENAME"
   if ! ./$DOWNLOADER_BASENAME -h &>/dev/null; then
     # Direct execution failed, try QEMU
     if [ -x "/usr/bin/qemu-x86_64-static" ]; then
@@ -106,35 +107,33 @@ download_server() {
     LogInfo "Using patchline: $PATCHLINE"
   fi
   
+  if [ -f "$VERSION_FILE" ]; then
+    current_version=$(cat "$VERSION_FILE")
+    LogInfo "Current installed version: $current_version"
+  fi
+
   if [ ! -f "$CREDENTIALS_FILE" ]; then
-    # First boot - no credentials yet, skip version check
-    LogInfo "First time setup - authentication required"
-  else
-    # Check latest available version
-    LogInfo "Checking latest version..."
-    if latest_version=$(eval "$DOWNLOADER_CMD -print-version" 2>/dev/null) && [ -n "$latest_version" ]; then
-      LogInfo "Latest available version: $latest_version"
-    else
-      LogError "Failed to get latest version"
-      return 1
-    fi
-    
-    # Check current installed version
-    if [ -f "$VERSION_FILE" ]; then
-      current_version=$(cat "$VERSION_FILE")
-      LogInfo "Current installed version: $current_version"
-    fi
-    
+    # No credentials yet, skip version check
+    LogInfo "Hytale login not found - authentication required"
+  elif latest_version=$(eval "$DOWNLOADER_CMD -print-version" 2>"$VERSION_ERROR_FILE") && [ -n "$latest_version" ]; then
+    LogInfo "Latest available version: $latest_version"
+
     # Compare versions
     if [ -f "$SERVER_FILES/Server/HytaleServer.jar" ] && [ "$current_version" = "$latest_version" ]; then
       LogSuccess "Server is up to date (version $latest_version)"
       return 0
     fi
-    
+
     # Download needed
     if [ -f "$SERVER_FILES/Server/HytaleServer.jar" ]; then
       LogInfo "Update available: $current_version -> $latest_version"
     fi
+  elif grep -q "invalid_grant" "$VERSION_ERROR_FILE"; then
+    LogWarn "Hytale login expired - authentication required"
+    rm -f "$CREDENTIALS_FILE"
+  else
+    LogError "Failed to get latest version: $(cat "$VERSION_ERROR_FILE")"
+    return 1
   fi
   
   LogInfo "Downloading server files (this may take a while)..."
@@ -187,6 +186,15 @@ download_server() {
   else
     LogSuccess "Server download completed"
   fi
+}
+
+keep_login_alive() {
+  cd /home/hytale/server-files/downloader || return
+  while sleep 7d; do
+    if [ -f .hytale-downloader-credentials.json ]; then
+      eval "$DOWNLOADER_CMD -print-version" > /dev/null 2>&1
+    fi
+  done
 }
 
 # Attempt to shutdown the server gracefully
