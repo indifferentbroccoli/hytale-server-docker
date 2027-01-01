@@ -19,6 +19,14 @@ jobs:
       (github.event.pull_request.head.repo.full_name == github.repository &&
        contains(fromJSON('["OWNER", "MEMBER"]'), github.event.pull_request.author_association))
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - java: 25
+            tag: dev
+          - java: 27
+            tag: dev-java27
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -35,11 +43,12 @@ jobs:
         with:
           images: |
             ${{ github.repository }}
-          tags: 'type=raw,value=dev'
+          tags: 'type=raw,value=${{ matrix.tag }}'
           flavor: latest=false
       - name: Docker - Build / Push
         uses: docker/build-push-action@v6
         with:
           platforms: linux/amd64,linux/arm64
           push: true
+          build-args: 'JAVA_VERSION=${{ matrix.java }}'
           tags: '${{ steps.meta.outputs.tags }}'
