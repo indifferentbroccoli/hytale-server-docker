@@ -11,12 +11,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - java: 25
+          - java: 27
             latest: true
             suffix: ''
-          - java: 27
+          - java: 25
             latest: false
-            suffix: '-java27'
+            suffix: '-java25'
     steps:
       - name: Checkout
         uses: actions/checkout@v4

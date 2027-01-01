@@ -98,12 +98,12 @@ docker run -d \
 
 ## Java Versions
 
-Choose the Java version with the image tag, for example `indifferentbroccoli/hytale-server-docker:java27`.
+Choose the Java version with the image tag, for example `indifferentbroccoli/hytale-server-docker:java25`.
 
 | Tag                | Java | Hytale versions                                 |
 |--------------------|------|-------------------------------------------------|
-| `latest`, `java25` | 25   | Up to Update 8                                  |
-| `java27`           | 27   | Update 8, and Update 9 (which requires Java 27) |
+| `latest`, `java27` | 27   | Update 8, and Update 9 (which requires Java 27) |
+| `java25`           | 25   | Up to Update 8                                  |
 
 ## Environment Variables
 
